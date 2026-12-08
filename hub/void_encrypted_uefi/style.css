@@ -127,6 +127,11 @@ section {
 	z-index: 1000;
 }
 
+.prompt {
+	color: #8ec07c;
+	font-weight: bold;
+}
+
 #nav-toggle:checked + .nav-toggle-label + nav {
 	transform: translateX(0);
 }
