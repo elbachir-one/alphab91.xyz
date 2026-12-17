@@ -67,7 +67,7 @@
 		<section>
 			<h2>⑦ Enable it at boot</h2>
 
-			<pre><code>echo '/swapfile none swap defaults 0 0' | sudo tee -a /etc/fstab</code></pre>
+			<pre><code>echo '/swapfile none swap defaults,pri=200 0 0' | sudo tee -a /etc/fstab</code></pre>
 
 			<p>
 				After rebooting, run <code>free -h</code> again to verify
@@ -78,7 +78,7 @@
 	</div>
 
 	<footer>
-		✨ Et voilà!
+		<strong>Et voilà!</strong>
 	</footer>
 
 </body>
