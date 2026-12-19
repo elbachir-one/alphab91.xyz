@@ -189,7 +189,7 @@ To interact with the partition as if it were unencrypted.</p>
 			<section id="install">
 				<h2>7 - Install Base System</h2>
 				<div class="codeblock">
-					<pre><code>pacstrap -K /mnt linux linux-firmware linux-headers base base-devel nano btrfs-progs networkmanager grub efibootmgr dosfstools os-prober bash-completion reflector</code></pre>
+					<pre><code>pacstrap -K /mnt linux linux-firmware linux-headers base base-devel cryptsetup nano btrfs-progs networkmanager grub efibootmgr dosfstools os-prober bash-completion reflector</code></pre>
 					<hr>
 					<p class="note"><strong>Tip:</strong> You will need to add your CPU microcode package: for Intel, add <code>intel-ucode</code>; for AMD, add <code>amd-ucode</code>.</p>
 					<hr>
