@@ -166,7 +166,7 @@ To interact with the partition as if it were unencrypted.</p>
 					<pre><code>btrfs subvolume create /mnt/@home</code></pre>
 
 					<p class="note">Unmounts the partition to remount it with the subvolumes as the active filesystem roots.</p>
-					<pre><code>umount /mnt</code></pre>
+					<pre><code>umount -R /mnt</code></pre>
 
 					<p class="note">Remounts the root subvolume <code>@</code> with options:<br>
 <code>relatime</code> for efficient access times and <code>compress=zstd:3</code> for transparent compression.</p>
