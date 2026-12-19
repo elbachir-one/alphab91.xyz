@@ -3,19 +3,19 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="Guide for installing Arch Linux on USB with Btrfs and LUKS2">
-		<title>Installing Arch Linux on a USB with Btrfs + LUKS2</title>
+		<meta name="description" content="Guide for installing Arch Linux with Btrfs and LUKS2">
+		<title>Installing Arch Linux with Btrfs + LUKS2</title>
 		<link rel="stylesheet" href="style.css">
 	</head>
 	<body>
 		<header>
-			<h1 class="title">Installing Arch Linux on a USB Drive <span style="color:var(--accent)">·</span> Btrfs + LUKS2</h1>
-			<p class="subtitle">A concise, step‑by‑step guide to create a portable, encrypted Arch Linux on a USB drive.</p>
+			<h1 class="title">Installing Arch Linux Drive <span style="color:var(--accent)">·</span> Btrfs + LUKS2</h1>
+			<p class="subtitle">A concise, step‑by‑step guide to create a portable, encrypted Arch Linux</p>
 			<div class="badge">
-				<span>Target: USB drive</span>
+				<span>Target: Nvme drive (nvme0n1)</span>
 				<span>FS: Btrfs</span>
 				<span>Encryption: LUKS2</span>
-				<span>Boot: UEFI + BIOS</span>
+				<span>Boot: UEFI </span>
 			</div>
 		</header>
 
@@ -26,7 +26,7 @@
 					<li><a href="#iso">Download & verify ISO</a></li>
 					<li><a href="#live-usb">Create installer USB</a></li>
 					<li><a href="#connect-wifi">Connect to the Internet</a></li>
-					<li><a href="#partition">Partition target USB</a></li>
+					<li><a href="#partition">Partition target Nvme Drive</a></li>
 					<li><a href="#fs">Create filesystems & LUKS</a></li>
 					<li><a href="#btrfs">Create Btrfs subvolumes</a></li>
 					<li><a href="#install">Install base system</a></li>
@@ -35,7 +35,6 @@
 					<li><a href="#grub">GRUB + encryption</a></li>
 					<li><a href="#initramfs">mkinitcpio</a></li>
 					<li><a href="#network">Networking</a></li>
-					<li><a href="#desktop">Desktop environment</a></li>
 					<li><a href="#finish">Finish</a></li>
 					<li><a href="#post">Post Installation</a></li>
 				</ol>
@@ -76,8 +75,7 @@
 
 			<section id="connect-wifi">
 				<h2>3 - Connect to the Internet</h2>
-				<p>Now plug in both USBs, the media installer and the USB drive where we’ll install Arch Linux.</p>
-				<p class="warn">This next step is only necessary if you are using a <strong>Wi-Fi connection</strong>. If you are using <strong>Ethernet</strong>, you can skip it.</p>
+				<p class="warn">After booting from the USB, follow this step only if you're using a <strong>Wi-Fi connection</strong>. If you're using <strong>Ethernet</strong>, you can skip it.</p>
 				<p>Let’s connect to the internet using <code>iwctl</code>:</p>
 				<ol>
 					<li>Detect any Wi-Fi adapters:</li>
@@ -110,24 +108,23 @@
 			</section>
 
 			<section id="partition">
-				<h2>4 - Partition target USB</h2>
-				<p>Create three partitions on the <em>target</em> USB:</p>
+				<h2>4 - Partition target Drive</h2>
+				<p>Create two partitions on the <em>target</em> Drive</p>
 				<table>
 					<thead>
 						<tr><th>#</th><th>Purpose</th><th>Size</th><th>Type / FS</th><th>Mount</th></tr>
 					</thead>
 					<tbody>
-						<tr><td>1</td><td>BIOS boot</td><td>128&nbsp;MiB</td><td>ext2</td><td>—</td></tr>
-						<tr><td>2</td><td>UEFI system</td><td>512&nbsp;MiB</td><td>vfat (FAT32)</td><td>/boot</td></tr>
-						<tr><td>3</td><td>Root</td><td>Rest</td><td>LUKS2 → Btrfs</td><td>/</td></tr>
+						<tr><td>1</td><td>UEFI system</td><td>512&nbsp;MiB</td><td>vfat (FAT32)</td><td>/boot</td></tr>
+						<tr><td>2</td><td>Root</td><td>Rest</td><td>LUKS2 → Btrfs</td><td>/</td></tr>
 					</tbody>
 				</table>
 
 				<br>
 
-				<p class="red"><strong>Warning:</strong> Double‑check the target device (e.g. <code>/dev/sdY</code>) with <code>lsblk</code> to avoid wiping the wrong disk.</p>
+				<p class="red"><strong>Warning:</strong> Double‑check the target device with <code>lsblk</code> to avoid wiping the wrong disk.</p>
 				<div class="codeblock">
-					<pre><code>cfdisk /dev/sdY</code></pre>
+					<pre><code>cfdisk /dev/nvme0n1</code></pre>
 				</div>
 			</section>
 
@@ -137,19 +134,16 @@
 
 				<div class="codeblock">
 
-					<p class="note">Formats the first partition (<code>/dev/sdY1</code>) with the EXT2 filesystem.</p>
-					<pre><code>mkfs.ext2 /dev/sdY1</code></pre>
+					<p class="note">Formats the first partition (<code>/dev/nvme0n1p1</code>) as FAT32. This is typically used for EFI System Partitions.</p>
+					<pre><code>mkfs.vfat -F32 /dev/nvme0n1p1</code></pre>
 
-					<p class="note">Formats the second partition (<code>/dev/sdY2</code>) as FAT32. This is typically used for EFI System Partitions.</p>
-					<pre><code>mkfs.vfat -F32 /dev/sdY2</code></pre>
-
-					<p class="note">Initializes LUKS2 encryption on the third partition (<code>/dev/sdY3</code>).<br>
+					<p class="note">Initializes LUKS2 encryption on the second partition (<code>/dev/nvme0n1p2</code>).<br>
 Type <kbd>YES</kbd> in uppercase to confirm, then type a strong passphrase.</p>
-					<pre><code>cryptsetup luksFormat --type luks2 /dev/sdY3</code></pre>
+					<pre><code>cryptsetup luksFormat --type luks2 /dev/nvme0n1p2</code></pre>
 
 					<p class="note">Opens the LUKS-encrypted partition and maps it to <code>/dev/mapper/cryptroot</code>.<br>
 To interact with the partition as if it were unencrypted.</p>
-					<pre><code>cryptsetup luksOpen /dev/sdY3 cryptroot</code></pre>
+					<pre><code>cryptsetup luksOpen /dev/nvme0n1p2 cryptroot</code></pre>
 
 					<p class="note">Formats the decrypted partition with the Btrfs filesystem.</p>
 					<pre><code>mkfs.btrfs /dev/mapper/cryptroot</code></pre>
@@ -185,24 +179,24 @@ To interact with the partition as if it were unencrypted.</p>
 					<pre><code>mount -o relatime,compress=zstd:3,subvol=@home /dev/mapper/cryptroot /mnt/home</code></pre>
 
 					<p class="note">Mounts the EFI system partition at <code>/mnt/boot</code>.</p>
-					<pre><code>mount /dev/sdY2 /mnt/boot</code></pre>
+					<pre><code>mount /dev/nvme0n1p1 /mnt/boot</code></pre>
 
 					<p class="note">Lists the partitions, filesystems, and mount points to verify everything is set up correctly.</p>
-					<pre><code>lsblk -pf /dev/sdY</code></pre>
+					<pre><code>lsblk -pf /dev/nvme0n1</code></pre>
 				</div>
 			</section>
 
 			<section id="install">
 				<h2>7 - Install Base System</h2>
 				<div class="codeblock">
-					<pre><code>pacstrap -K /mnt linux-lts linux-firmware linux-lts-headers base base-devel nano \
-		 btrfs-progs networkmanager grub efibootmgr dosfstools os-prober mtools \
-		 bash-completion iwd usbutils intel-ucode amd-ucode reflector</code></pre>
+					<pre><code>pacstrap -K /mnt linux linux-firmware linux-headers base base-devel nano btrfs-progs networkmanager grub efibootmgr dosfstools os-prober bash-completion reflector</code></pre>
+					<hr>
+					<p class="note"><strong>Tip:</strong> You will need to add your CPU microcode package: for Intel, add <code>intel-ucode</code>; for AMD, add <code>amd-ucode</code>.</p>
 					<hr>
 					<ul>
-						<li><strong>linux-lts</strong> – Long-Term Support kernel, stable and maintained for longer periods.</li>
+						<li><strong>linux</strong> – The Linux kernel</li>
 						<li><strong>linux-firmware</strong> – Firmware files for various hardware devices.</li>
-						<li><strong>linux-lts-headers</strong> – Kernel headers for building modules against the LTS kernel.</li>
+						<li><strong>linux-headers</strong> – Kernel headers for building modules against the kernel.</li>
 						<li><strong>base</strong> – Essential packages for a minimal Arch Linux system.</li>
 						<li><strong>base-devel</strong> – Development tools for compiling software (make, gcc, etc.).</li>
 						<li><strong>nano</strong> – Simple terminal text editor.</li>
@@ -212,10 +206,7 @@ To interact with the partition as if it were unencrypted.</p>
 						<li><strong>efibootmgr</strong> – EFI boot manager to configure UEFI boot entries.</li>
 						<li><strong>dosfstools</strong> – Tools for creating and checking FAT filesystems.</li>
 						<li><strong>os-prober</strong> – Detects other OS installations for bootloader configuration.</li>
-						<li><strong>mtools</strong> – Utilities to access FAT filesystems without mounting them.</li>
 						<li><strong>bash-completion</strong> – Bash completions for core commands.</li>
-						<li><strong>iwd</strong> – Wireless daemon for managing Wi-Fi connections.</li>
-						<li><strong>usbutils</strong> – Utilities to list and query USB devices.</li>
 						<li><strong>reflector</strong> – Update the mirrorlist.</li>
 						<li><strong>intel-ucode</strong> – Microcode updates for Intel CPUs.</li>
 						<li><strong>amd-ucode</strong> – Microcode updates for AMD CPUs.</li>
@@ -288,11 +279,11 @@ Uncomment the line at the bottom of the file by removing the <strong>#</strong> 
 					<pre><code>GRUB_ENABLE_CRYPTODISK=y     # Uncomment the line by removing the hashtag (#), then save and exit the file</code></pre>
 
 					<p class="note">Outputs the unique identifier of your LUKS encrypted partition. It tells GRUB which partition to unlock.</p>
-					<pre><code>cryptsetup luksUUID /dev/sdY3</code></pre>
+					<pre><code>cryptsetup luksUUID /dev/nvme0n1p2</code></pre>
 
 <p class="note">This two-line command retrieves the LUKS UUID automatically and updates the GRUB configuration safely, avoiding
 manual copy/paste.</p>
-					<pre><code>UUID=$(cryptsetup luksUUID /dev/sdY3)
+					<pre><code>UUID=$(cryptsetup luksUUID /dev/nvme0n1p2)
 sed -i "s|^GRUB_CMDLINE_LINUX=.*|GRUB_CMDLINE_LINUX=\"cryptdevice=UUID=$UUID:root rootfstype=btrfs\"|" /etc/default/grub
 </code></pre>
 				</div>
@@ -300,28 +291,16 @@ sed -i "s|^GRUB_CMDLINE_LINUX=.*|GRUB_CMDLINE_LINUX=\"cryptdevice=UUID=$UUID:roo
 
 				<h3>2 - Install GRUB</h3>
 
-				<p class="red"><strong>Warning:</strong> Make sure to replace <code>sdY</code> with your actual device.<br>Installing GRUB to the wrong device can prevent your system from booting.</p>
+				<p class="red"><strong>Warning:</strong> Make sure to replace <code>nvme0n1</code> with your actual device.<br>Installing GRUB to the wrong device can prevent your system from booting.</p>
 				<p><strong>UEFI</strong></p>
 				<div class="codeblock">
 <p class="note">Installs GRUB for UEFI systems. <br>
 - <code>--efi-directory=/boot</code> specifies the EFI system partition. <br>
 - <code>--bootloader-id=GRUB</code> names the boot entry. <br>
-- <code>--removable</code> makes it bootable on removable media. <br>
 - <code>--recheck</code> ensures device detection is refreshed.</p>
 
-					<pre><code>grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB --removable --recheck</code></pre>
+					<pre><code>grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB --recheck</code></pre>
 				</div>
-
-				<p><strong>Legacy BIOS</strong></p>
-				<div class="codeblock">
-<p class="note">Installs GRUB for BIOS systems. <br>
-- <code>--boot-directory=/boot</code> specifies where GRUB files go. <br>
-- Replace <code>/dev/sdY</code> with your actual target disk.</p>
-
-					<pre><code>grub-install --target=i386-pc --boot-directory=/boot /dev/sdY</code></pre>
-				</div>
-
-				<p class="warn"><strong>Warning:</strong> Make sure to install for both <strong>UEFI</strong> and <strong>Legacy</strong> modes to ensure the USB boots on both.</p>
 
 				<p><strong>Generate GRUB configuration</strong></p>
 				<div class="codeblock">
@@ -336,9 +315,6 @@ sed -i "s|^GRUB_CMDLINE_LINUX=.*|GRUB_CMDLINE_LINUX=\"cryptdevice=UUID=$UUID:roo
 				<div class="codeblock">
 					<p class="note">Open the configuration file where you define which modules and hooks are included in the initramfs.</p>
 					<pre><code>nano /etc/mkinitcpio.conf</code></pre>
-
-					<p class="note">Here, Btrfs support, USB storage, USB keyboard, and USB controllers are included for proper hardware initialization.</p>
-					<pre><code>MODULES=(btrfs usb_storage usbhid xhci_pci ehci_pci)</code></pre>
 
 					<p class="note">Define the sequence of operations during boot. Important points:<br>
 - <code>keyboard</code> before <code>autodetect</code> ensures the keyboard works for password entry.<br>
@@ -365,53 +341,8 @@ sh -c "printf '127.0.0.1   localhost\n::1   localhost\n127.0.1.1   $host.localdo
 				</div>
 			</section>
 
-			<section id="desktop">
-				<h2>13 - Desktop Environment (optional)</h2>
-				<div class="codeblock">
-					<pre><code>pacman -S xfce4 xfce4-goodies lightdm lightdm-gtk-greeter network-manager-applet \
-	  bluez bluez-utils wget curl git xdg-utils gvfs openssh alsa-utils \
-	  pipewire pipewire-pulse pavucontrol wireplumber unzip ntfs-3g rsync \
-	  noto-fonts-emoji noto-fonts-cjk noto-fonts-extra chromium arch-install-scripts gparted</code></pre>
-
-					<p class="note">These packages install XFCE, essential utilities, audio/video support, network management, Bluetooth, and common CLI tools for daily usage.</p>
-					<ul>
-						<li><strong>xfce4</strong> – XFCE desktop environment.</li>
-						<li><strong>xfce4-goodies</strong> – Additional XFCE plugins and tools.</li>
-						<li><strong>lightdm</strong> – Display manager for graphical login.</li>
-						<li><strong>lightdm-gtk-greeter</strong> – GTK-based login screen for LightDM.</li>
-						<li><strong>network-manager-applet</strong> – GUI for managing network connections.</li>
-						<li><strong>bluez</strong> – Bluetooth protocol stack.</li>
-						<li><strong>bluez-utils</strong> – Bluetooth utilities for managing devices.</li>
-						<li><strong>wget</strong> – Command-line file downloader.</li>
-						<li><strong>curl</strong> – Command-line tool for transferring data with URLs.</li>
-						<li><strong>git</strong> – Version control system.</li>
-						<li><strong>neofetch</strong> – Displays system information in terminal.</li>
-						<li><strong>xdg-utils</strong> – Desktop integration utilities.</li>
-						<li><strong>gvfs</strong> – Virtual filesystem support for desktop apps.</li>
-						<li><strong>openssh</strong> – SSH client and server.</li>
-						<li><strong>alsa-utils</strong> – ALSA audio utilities.</li>
-						<li><strong>pipewire</strong> – Multimedia server for audio/video.</li>
-						<li><strong>pipewire-pulse</strong> – PulseAudio compatibility layer for PipeWire.</li>
-						<li><strong>pavucontrol</strong> – GUI volume control for PulseAudio/PipeWire.</li>
-						<li><strong>wireplumber</strong> – PipeWire session manager.</li>
-						<li><strong>unzip</strong> – Extract ZIP archives.</li>
-						<li><strong>ntfs-3g</strong> – NTFS filesystem support.</li>
-						<li><strong>rsync</strong> – File synchronization tool.</li>
-						<li><strong>noto-fonts</strong> – Much-needed fonts to include extra characters for different languages.</li>
-						<li><strong>arch-install-scripts</strong> – Scripts to aid in installing Arch Linux on other systems</li>
-						<li><strong>gparted</strong> – A Partition Magic clone</li>
-					</ul>
-
-					<p class="note">Starts the display manager automatically at boot, providing a login screen.</p>
-					<pre><code>systemctl enable lightdm</code></pre>
-
-					<p class="note">Starts the Bluetooth service automatically at boot for device pairing and management.</p>
-					<pre><code>systemctl enable bluetooth</code></pre>
-				</div>
-			</section>
-
 			<section id="finish">
-				<h2>14 - Finish</h2>
+				<h2>13 - Finish</h2>
 				<div class="codeblock">
 
 					<p class="note">Leave the chroot environment, returning to the live installer system.</p>
@@ -425,7 +356,7 @@ sh -c "printf '127.0.0.1   localhost\n::1   localhost\n127.0.1.1   $host.localdo
 				</div>
 
 
-				<p class="warn"><strong>Warning:</strong> Remove the installer USB. Keep the target USB plugged in and boot from it. You should see the GRUB menu, then be prompted for your LUKS passphrase.</p>
+				<p class="warn"><strong>Warning:</strong> Remove the installer USB. You should see the GRUB menu, then be prompted for your LUKS passphrase.</p>
 			</section>
 
 				<section id="post">
@@ -442,7 +373,7 @@ sh -c "printf '127.0.0.1   localhost\n::1   localhost\n127.0.1.1   $host.localdo
 				</section>
 
 			<section>
-				<p class="ok"><strong>Et voilà!</strong> You now have a portable, encrypted Arch Linux on USB.</p>
+				<p class="ok"><strong>Et voilà!</strong></p>
 			</section>
 
 		</main>
