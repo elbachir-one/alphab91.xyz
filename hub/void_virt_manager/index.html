@@ -59,6 +59,9 @@ sudo usermod -a -G libvirt &lt;username&gt;</code></pre>
 		<pre><code>sudo ln -s /etc/sv/libvirtd /var/service/
 sudo ln -s /etc/sv/virtlogd /var/service/
 sudo ln -s /etc/sv/virtlockd /var/service/
+sudo ln -s /etc/sv/virtqemud /var/service/
+sudo ln -s /etc/sv/virtnetworkd /var/service/
+sudo ln -s /etc/sv/virtstoraged /var/service/
 sudo reboot</code></pre>
 
 		<div class="note">
