@@ -21,7 +21,7 @@ sudo usermod -a -G libvirt &lt;username&gt;</code></pre>
 		<h2>Configuration</h2>
 
 		<h3>1. Edit libvirt configuration</h3>
-		<pre><code>sudo vim /etc/libvirt/libvirtd.conf</code></pre>
+		<pre><code>sudo nano /etc/libvirt/libvirtd.conf</code></pre>
 
 		<ul>
 			<li>Uncomment the following lines:</li>
@@ -37,7 +37,7 @@ sudo usermod -a -G libvirt &lt;username&gt;</code></pre>
 		</ul>
 
 		<h3>2. Edit default URI for libvirt</h3>
-		<pre><code>sudo vim /etc/libvirt/libvirt.conf</code></pre>
+		<pre><code>sudo nano /etc/libvirt/libvirt.conf</code></pre>
 		<ul>
 			<li>Uncomment the following line:</li>
 			<ul>
@@ -46,7 +46,7 @@ sudo usermod -a -G libvirt &lt;username&gt;</code></pre>
 		</ul>
 
 		<h3>3. Configure QEMU user permissions</h3>
-		<pre><code>sudo vim /etc/libvirt/qemu.conf</code></pre>
+		<pre><code>sudo nano /etc/libvirt/qemu.conf</code></pre>
 		<ul>
 			<li>Uncomment and edit lines 519 and 523:</li>
 			<ul>
