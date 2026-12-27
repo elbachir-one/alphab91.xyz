@@ -57,6 +57,7 @@ sudo usermod -a -G libvirt &lt;username&gt;</code></pre>
 
 		<h2>Enable Services</h2>
 		<pre><code>sudo ln -s /etc/sv/libvirtd /var/service/
+sudo ln -s /etc/sv/dbus /var/service/
 sudo ln -s /etc/sv/virtlogd /var/service/
 sudo ln -s /etc/sv/virtlockd /var/service/
 sudo ln -s /etc/sv/virtqemud /var/service/
@@ -73,11 +74,10 @@ sudo reboot</code></pre>
 sudo sv down dhcpcd
 sudo rm /var/service/dhcpcd
 sudo ln -s /etc/sv/NetworkManager /var/service/
-sudo ln -s /etc/sv/dbus /var/service/
 sudo reboot</code></pre>
 
 		<h2>Finish</h2>
-		<p><strong>Et voilà</strong> – you've successfully set up Virt Manager on Void Linux!</p>
+		<p><strong>Et voilà</strong></p>
 
 	</body>
 </html>
