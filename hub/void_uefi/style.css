@@ -36,7 +36,7 @@ nav a:hover {
 }
 
 main {
-	margin-left: 270px;
+	margin-left: 280px;
 	padding: 20px;
 	max-width: 900px;
 }
@@ -78,6 +78,11 @@ pre {
 .ok   { border-left: 6px solid #a3dea5; }
 .warn { border-left: 6px solid #807dd1; }
 .red  { border-left: 6px solid #ee1c13; }
+
+.prompt {
+	color: #8ec07c;
+	font-weight: bold;
+}
 
 section {
 	margin-bottom: 50px;
